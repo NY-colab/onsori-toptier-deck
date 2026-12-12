@@ -17,6 +17,7 @@
   const BASE = (() => { try { return new URL('.', document.currentScript.src).href; } catch (e) { return 'assets/'; } })();
   const VER = {"sfx/move.mp3": "16a945b9", "sfx/tap.mp3": "08775344", "sfx/land.mp3": "ebb29639", "sfx/close.mp3": "c0a2b26f", "bgm/calm.mp3": "864a0462", "bgm/keys.mp3": "d5d69db0", "bgm/lofi.mp3": "5d13423d", "bgm/jazz.mp3": "dced9c23", "bgm/lift.mp3": "898c25b6", "bgm/warm.mp3": "3c23bb4e"};
   const GAIN = {"move": -2, "tap": -10, "land": -10, "close": -7};
+  const FREE = {"cell":20,"cols":96,"rows":54,"masks":{"0":"00000000000000000000000000000000000000000000000007ffffffff800000000fffe007ffffffff800000000fffe007ffffffff800000000fffe007ffffffff800000000fffe003c00000000000000000000000000000000000000000000000000000000000000fffffe000ee0000000000000fffffe007fffffffe0000000fffffe007fffffffe0000000fffffe007fffffffe0000000fffffe007ffffffff8780000fffffe003fef3ffffff807fffffffe003fffbfeffffc07fffffffe003fffffeffffc07fffffffe007fffffeffffc07ffffff80007fffffeffffc07ffffffc0007ffffffffff803ffffffe0007ffffffffff80007ffffe0003ffffffffff8000ffffff0003fffe1ee7878000ffffff0007ffc3ff87878000ffffff0007fffffff8000001ffffff8007fffffffc000003ffffffc007fffffffc000003ffffffc007fffffffc000003ffffffc007fffffffc000003ffffffc007fffffffc000003ffffffc00000000000000003ffffffc007ffffffffff0003ffffffc007ffffffffff0001ffffffc007ffffffffff0001ffffff8007ffffffffff00007fffff0007ffffffffff00000ffff00007ffffffffc000000ffff00007ffffffffc000000ffff00007ffffff87c000000ffff00007ffffff800000000ffff00007ffffff800000000ffff00007ffffff800000000ffff00007ffffff800000000ffff00007ffffff8000000007ffe00003ffffff0000000003ffc000000000000000000003ffc00007ffbff7ffdfffe00000000007ffffffffdfffe00000000007ffffffffdfffe00000000007ffffffffdfffe00000000007ffbfe7ffdfffe000000000000000000000000000000000000000000000000000000000000000000000000000000000","1":"00000000000000000000000000000000000000000000000001fff700001f80000000000007ffffffffffc00000000fe007ffffffffffc00000001fe007ffffffffffc00000001fe007ffffffffffc00000001fe007ffffffffff800000001fe001fcff00001f80000000000003fffffffffffc000000000007fffffffffffc000000000007fffffffffffc000000000007fffffffffffc000000000007fffffffffffc000000000007fffffffffe00000000000007fffffffffe00000000000007fffffffffe00000000000007ffffffffff7ffff000000007ffffffffff7ffff000000007ffffffffff7ffff000000007fffe0000077ffff000000007fffe0000077ffffe00000007fffe0000077ffffe00000007fff80000077fffff80000007fff80000077fffff80000007fff80000077fffff80000007fff00000077fffff80000007fff00000077fffc000000007fff00000077ffff800000007fff00000077ffff800000007ffff0000077ffff800000007ffff0000077ffff800000007ffffffffe77ffe0000000007ffffffffe77ffff000000007ffffffffe77ffff000000007ffffffffe77ffff000000007ffffffffe77ffff800000007ffffffffe77ffff800000007fffffff0077ffff800000007fffffff0077ffff800000007ffffffffff7ffff000000007ffffffffff7ffff000000007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffff0000000000000000e007ffff0000000000000000e007ffff0000000000000000e0000000000000000000000000","2":"00000000000000000000000000000000000000000000000007ffffe1c00000000000000007ffffffc000000000000fe007ffffffc000000000001fe007ffffffc000000000001fe007ffffffc000000000001fe007ffffffc000000000001fe007fffffff9fff0000000000007fffffffffff0000000000007fffffffffff0000000000007fffffffffff0000000000007ffffc01fffffffffffffe007ffffc01fffffffffffffe007ffffc01fffffffffffffe007ffffc01fffffff800000e007ffffc01fffffff800000e007ffff801fffffff800000e007ffffe01ffffffffc0000e007ffffe01ffffffffc0000e007ffffffffffffffff8000e007ffffffffffffffffc000e007ffffffffffffffffc000e007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffc01fffffffffffffe007ffffc01fffffffffffffe007ffffc01ffffff0000000e007ffffc01ffffff0000000e007ffffc01ffffff0000000e007ffffe01ffffffffff800e007fffffc1ffffffffff800e007fffffc1ffffffffff800e007fffffc3ffffffffff800e007ffffffffffffffff8000e007ffffffffffffffffffffe007fffffffbffffffffffffe007ffffe003ffffffffffffe007fc0000000000000000000007fc0000000000000000000007fc0000000000000000000007fc00007800000f0000000007ffffffffffffff0000000007fffffffffffffffff0000007fffffffffffffffff0000007fffc007ffffe0ffffff00007fffc007ffffe0ffffff00007fffc007ffffe0ffffff00007fffc007ffffe0ffffff00007ffff0000000000000000e007ffff0000000000000000e007ffff0000000000000000e007ffff0000000000000000e0000000000000000000000000","3":"000000000000000000000000000000000000000000000000003ffff7e00000000000000003ffffffff8000000001ffe007ffffffffc000000003ffe007ffffffffc000000003ffe007ffffffffc000000003ffe007ffffffffc000000003ffe0003fbff7e00000000000000007fffffffffffffffc00000007fffffffffffffffc00000007fffffffffffffffc00000007ffffffffffffffffff000007ffffffffffffffffff000007fffffffffffffffffff00007ffffffffffe1fffffff80007ffffffffffe1fffffff80007ffffffffffe1fffffff80007ffffffffffe0000000000007ffffffffffffffffe0000007ffffffffffffffffe0000007ffffffffffffffffe0000007fffffffffffffffffff80007fffffffffffffffffff80007ffffffffffffffffffff8007ffffffffffe1ffffffff8007ffffffffffe1ffffffff8007ffffffffffe1ffffffff8007ffffffffffe0000000000007fffffffffffffffc00000007fffffffffffffffc00000007fffffffffffffffc00000007ffffffffffffffffff000007ffffffffffffffffff000007ffffffffffffffffff000007ffffffffffe1ffffff000007ffffffffffe1fffffe000007ffffffffffe1fffffe000007ffffffffffe0000000000007fffff8000000000000000007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffff0000000000000000e007ffff0000000000000000e007ffff0000000000000000e0000000000000000000000000","4":"00000000000000000000000000000000000000000000000003ffe000000000000000000007fff8000000000000007fe007fff8000000000000007fe007fff8000000000000007fe007fff8000000000000007fe003fff8000000000000007fe001fff000000000000000000007fffffffffffffffffe000007fffffffffffffffffe000007ffffffffffffffffffffc007ffffffffffffffffffffc007ffffffffffffffffffffc007ffffffffffffffffffffc007ffffffffffffff0000000007fffffffffffffffff8000007fffffffffffffffff8000007ffffffffffffffffffff8007ffffffffffffffffffff8007ffffffffffffffffffff8007ffffffffffffffffffff8007ffffffffffffc1fff0000007fffffffffffffffff0000007fffffffffffffffff0000007fffffffffffffffffffe0007fffffffffffffffffffe0007fffffffffffffffffffe0007fffffffffffffffffffe0007fffffffffffffffff8000007fffffffffffffffff8000007fffffffffffffffff8000007ffffffffffffffffffff8007ffffffffffffffffffff8007ffffffffffffffffffff8007ffffffffffffffffffff8007ffffffffffffffffff000007ffffffffffffffffff000007ffffffffffffffffffffc007ffffffffffffbfffffffc007fffffffff0003fffffffc007ffffffffffffffffffffc007ffffffffffffff0e00000007fffffffffffffffff0000007fffffffffffffffff0000007ffffffffffffffffffff8007ffffffffffffffffffff8007ffffffffffffffffffff8007ffffffffffffffffffff8007ffffffffffffc0000000e007ffff0000000000000000e007ffff0000000000000000e007ffff0000000000000000e0000000000000000000000000","5":"000000000000000000000000000000000000000000000000003fbf80000000000000000007ffff800000000000007fe007ffff800000000000007fe007ffff800000000000007fe007ffff800000000000007fe007ffff800000000000007fe0003ffb80000000000000000007fffffff00000000fffffe007fffffff00000000fffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffbeffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffff80000fffffe007ffffffffff80000fffffe007ffffffffff80000fffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007fffbffbffffff07fffffe007fffbffbffffff07fffffe007fffbffbffffffc7fffffe007fffffffffffffc7fffffe007fffffffffffffc7fffffe007fffffffffffff87fffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffe000000000000000000007ffe000000000000000000007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffff0000000000000000e007ffff0000000000000000e007ffff0000000000000000e0000000000000000000000000","6":"00000000000000000000000000000000000000000000000001fff800000000000000000003fff8000000000000007fe007fff80000000000ffffffe007fff80000000000ffffffe007fff80000000000ffffffe007fff80000000000ffffffe001e7f000000000000000000007ffffffffffffffffdf000007ffffffffffffffffdfe00007ffffffffffffffffdfe00007ffffffffffffffffdfe00007ffffffffffffffffdff80007ffffffffffffffffdff80007ffffffffffffffffdff80007ffffffffffffffffdff80007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffc0007ffffffffffffffffdffc0007ffffffffffffffffdffc0007ffffffffffffffffdffc0007ffffffffffffffffdfffe007ffffffffffffffffdfffe007ffffffffffffffffdfffe007ffffffffffffffffdfffe007ffffffffffffffffdffc0007ffffffffffffffffdffc0007ffffffffffffffffdffc0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffc0007ffffffffffffffffdffc0007ffffffffffffffffdffc0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffe0007ffffffffffffffffdffc0007ffffffffffffffffc0000007ffff0000000000000000e007ffff0000000000000000e007ffff0000000000000000e007ffff0000000000000000e0000000000000000000000000","7":"000000000000000000000000000000000000000000000000003e3fffc00000000000000007fffffff800000000000fe007fffffff800000000001fe007fffffff800000000001fe007fffffff800000000001fe007fffffff800000000001fe0007e3e7ff00000000000000007fffffffe03fffffff0000007fffffffe03fffffff0000007fffffffff3fffffff8000007fffffffff3fffffff8000007fffffffff3fffffff8000007fffffffff3fffffff8000007fffffffc01ffffffff000007fffffffe03ffffffff000007fffffffe03ffffffff000007ffffffffffffffffff000007ffffffffffffffffff000007ffffffffffffffff00000007fffffffffffffffe00000007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffff0000000000000000e007ffff0000000000000000e007ffff0000000000000000e0000000000000000000000000","8":"00000000000000000000000000000000000000000000000001e0f7cffc0000000000000007ffffffff80000000000fe007ffffffff80000000001fe007ffffffff80000000001fe007ffffffff80000000001fe007ffffffff80000000001fe0003cf7cffc0000000000000007fffffffffffffc0000000007fffffffffffffc0000000007fffffffffffffc0000000007ffffffffffffffffffc00007fffffc1fffffffffffc00007fffffc1ffffffffffffe0007fffffc1ffffffffffffe0007fffffc1ffffffffffffe0007fffffc001ffffffffffe0007fffffffffffffffffff00007fffffffffffffffffff80007fffffffffffffffffff80007fffffffffffffffffff80007fffffc001ffffffffff80007fffffc3fffffffffffe00007fffffc3fffffffffffff8007fffffc3fffffffffffff8007fffffc3fffffffffffff8007ffffffffffffffffffff8007fffffffffffff80000000007fffffffffffff80000000007fffffffffffff80000000007fffffc000000000000000007ff0000000000000000000007ff8000000000000000000007ffffffffffffffffffffc007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007fffc00fffffe0ffffe00e007fffc00fffffe0ffffe00e007fffff0fffffffffffff8e007fffff0fffffffffffff8e007fffffffffffffffffffce007fffffffffffffffffffee007fffffffffffffffffffee007fffffffffffffffffffee007ff8001f000000f800000e007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffff0000000000000000e007ffff0000000000000000e007ffff0000000000000000e0000000000000000000000000","9":"00000000000000000000000000000000000000000000000003ffffff0efe00000000000007fffffffffe000000007fe007fffffffffe000000007fe007fffffffffe000000007fe007fffffffffe000000007fe007fffffffffe000000007fe00079e1ff00fe00000000000007fff800000000007fffffe007fff800000000007fffffe007fff800000000007fffffe007fff800000000007fffffe007fffffffffffc007fffffe003fffffffffffc007fffffe0003ffffffffffc007fffffe0003ffffffffffc007fffffe0003ffffffff800007fffffe003c000000e0000007fffffe007ffe000000000007fffffe007ffe000000000007fffffe007ffe000000000007fffffe007ffffffffff80007fffffe007ffffffffff80007fffffe003ffffffffff80007fffffe0003fffffffff80007fffffe0003ffffffff380007fffffe0003ffffffff000007fffffe003c00000000000007fffffe007ffff00000000007fffffe007ffff00000000007fffffe007ffff00000000007fffffe007ffffffffe000007fffffe007ffffffffe000007fffffe0003ffffffff000007fffffe0003ffffffff000007fffffe0003ffffffff000007fffffe0003ffffffff000007fffffe000000000000000007fffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffff0000000000000001e007ffff0000000000000001e007ffff0000000000000001e0000000000000000000000000","10":"00000000000000000000000000000000000000000000000001fff87e000000000000000007fffffe0000000000000fe007fffffe00000000001fffe007fffffe00000000001fffe007fffffe00000000001fffe007fffffe00000000001fffe001fffe7e000000000000000007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007fc0fe07f01f80fe07fe0e007fc0fe07f01f80fe07fe0e007fc0fe07f01f80fe07fe0e007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffff7fffffffe07fffe007ffffff7fffffffe07fffe007ffffff7fffffffffffffe007ff8ffe7ffdf80fffffe0e007ff8ffe7ffdf80fffffe0e007ff8ffe7ffdf80fffffe0e007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007fc0fe07ff9f80fc07f00e007fc0fe07ff9f80fc07f00e007fc0fe07ff9f80fc07f00e007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007f80ff87ff1fffffc7fe0e007f80ff87ff1fffffc7fe0e007ffcfffffffffffff7ffce007ffcfffffffffffff7ffce007ffcfffffffffffff7ffce007ffcfffffffffffff7ffce007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe000000000000000000000000007ffff0000000000000001e007ffff0000000000000001e007ffff0000000000000001e007ffff0000000000000001e0000000000000000000000000","11":"00000000000000000000000000000000000000000000000001ffff00000000000000000007ffffe00000000000000fe007ffffe00000000000001fe007ffffe00000000000001fe007ffffe00000000000001fe003ffffe00000000000001fe003ffffffffffffffffffffc007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007fffc01ffffe00fffe000e007fffc00ffffe00fffe000e007fffc00ffffe00fffe000e007fffffeffffffefffffffe007fffffeffffffefffffffe007ffffffffffffefffffffe007ffffffffffffefffffffe007fffffff7ffffef7fff00e007fffffff7ffffef7fff00e007000000f1c0000f000000e007fffffcf7ffff8f7fffffe007fffffcffffff8fffffffe007ffffffffffff8fffffffe007ffffffffffff8fffffffe007fffffff7ffff0f7fffffe007fffffff7ffffcf7ffff0e007fffffff7ffffcf7ffff0e007ffc000f7ffffcf7f8000e007ffc000f7ffffcf7f8000e007000000f000000f000000e007fffffefffffffffffffce007fffffefffffffffffffce007fffffffffffffffffffce007fffffffffffffffffffee007fffffff7ffffcf7ffffee007fffffff7ffffcf7ffffee007000000f7f8000f000000e007000000f7f8000f000000e007000000f000000f000000e007fffffcffffffeffffff8e007fffffcffffffeffffff8e007ffffffffffffeffffff8e007ffffffffffffeffffff8e007fffffff7fffe0f7fffe0e007fffffffffffe1fffffe0e007ffffffffffffffffffffe007ffffffffffffffffffffe007ffffffffffffffffffffe007ffff0000000000000001e007ffff0000000000000001e007ffff0000000000000001e0000000000000000000000000","12":"00000000000000000000000000000000000000000000000007ffffffff800000000fffe007ffffffff800000000fffe007ffffffff800000000fffe007ffffffff800000000fffe003c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001fffe00000000000000000001fffe00000000000000000001fffe00000000000000000001fffe0000000000000000003ffffe0003c3dfe1e1e00000ffff00007fdffffdffe00001ffff80007ffffffdffe00001ffff80007ffffffdfff00003ffffc0007ffffffdfff00007ffffe0007ffffffffff00007ffffe0007ffffffffff0000ffffff0007fffffffffe0000ffffff0003fffffffffe0000ffffff0003ffbffe1e1e0001ffffff8003fc3ffe1e1e0003ffffffc00000000000000003ffffffc007ffffff00000003ffffffc007ffffff00000003ffffffc007ffffff00000003ffffffc007ffffff00000003ffffffc000ee000000000003ffffffc00000000000000001ffffffc007ff8ffb80000001ffffff8007fffffff00000007fffff0007fffffff00000000ffff00007fffffffe0000000ffff00007fffffffe0000000ffff00007fffffffe0000000ffff00007fffffffe0000000ffff00003ff0f8f1c0000000ffff00000000000000000000ffff00000000000000000000ffff000000000000000000007ffe000000000000000000003ffc000000000000000000003ffc00007ffbff7ffdfffe00000000007ffffffffdfffe00000000007ffffffffdfffe00000000007ffffffffdfffe00000000007ffbfe7ffdfffe000000000000000000000000000000000000000000000000000000000000000000000000000000000"}};   // 장마다 20px 칸의 내용 지도(1 = 내용 있음), web_free.py가 웹 렌더에서 만든다
   const store = {
     get(k, d) { try { const v = localStorage.getItem('deck-' + k); return v === null ? d : v; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('deck-' + k, v); } catch (e) { /* private mode */ } },
@@ -262,6 +263,7 @@
       line.el.classList.remove('on', 'leave');
       void line.el.offsetWidth;            // restart the arrival so every new caption is noticed
       line.el.classList.add('on');
+      layout();
       line.timer = setTimeout(() => hide(line), Math.max(ms, 1000 + t.length * 85));
     }, delay || 0);
   }
@@ -274,34 +276,104 @@
     toastTimer = setTimeout(() => toast.classList.remove('on'), 1500);
   }
 
-  // drag the captions anywhere, as in the extension; double-click resets
-  let off = (() => { try { return JSON.parse(store.get('cc-pos', '[0,0]')); } catch (e) { return [0, 0]; } })();
-  function place() { cc.style.transform = 'translate(calc(-50% + ' + (off[0] * innerWidth) + 'px), ' + (off[1] * innerHeight) + 'px)'; }
-  place();
-  addEventListener('resize', place);
+  // ------------------------------------------------------------------ where the captions sit
+  // Auto: on every change the captions move to empty space on the slide, never over its text or pictures.
+  // Both lines go together (music above effects) where a spot is big enough; otherwise each line takes the
+  // nearest empty spot of its own, the effects line as close under the music line as the slide allows.
+  // Dragging pins them where they are dropped (as in the extension); double-click goes back to auto.
+  let curIdx = 0, manual = (() => { try { return JSON.parse(store.get('cc-pin', 'null')); } catch (e) { return null; } })();
+  const grids = {};
+  function grid(i) {      // summed-area table of the slide's content map, for O(1) overlap counts
+    if (grids[i]) return grids[i];
+    const C = FREE.cols, R = FREE.rows, hex = FREE.masks[String(i)] || '';
+    const sat = new Int32Array((C + 1) * (R + 1));
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      const k = r * C + c, bit = (parseInt(hex[k >> 2] || '0', 16) >> (3 - (k & 3))) & 1;
+      sat[(r + 1) * (C + 1) + c + 1] = bit + sat[r * (C + 1) + c + 1] + sat[(r + 1) * (C + 1) + c] - sat[r * (C + 1) + c];
+    }
+    return (grids[i] = sat);
+  }
+  const view = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); return { s, ox: (innerWidth - 1920 * s) / 2, oy: (innerHeight - 1080 * s) / 2 }; };
+  function overlap(sat, x, y, w, h, extra) {   // stage px rectangle → how many content cells it covers
+    const C = FREE.cols, R = FREE.rows, z = FREE.cell;
+    const c0 = Math.max(0, Math.floor(x / z)), r0 = Math.max(0, Math.floor(y / z));
+    const c1 = Math.min(C, Math.ceil((x + w) / z)), r1 = Math.min(R, Math.ceil((y + h) / z));
+    let n = c1 > c0 && r1 > r0 ? sat[r1 * (C + 1) + c1] - sat[r0 * (C + 1) + c1] - sat[r1 * (C + 1) + c0] + sat[r0 * (C + 1) + c0] : 0;
+    extra.forEach(e => { const ix = Math.min(x + w, e.x + e.w) - Math.max(x, e.x), iy = Math.min(y + h, e.y + e.h) - Math.max(y, e.y); if (ix > 0 && iy > 0) n += Math.ceil(ix / z) * Math.ceil(iy / z); });
+    return n;
+  }
+  // best top-left for a w×h box: no overlap first, then closest to the target (the box's bottom centre),
+  // then closest to where it was, so captions do not jump around within a slide
+  function find(sat, w, h, tx, ty, extra, prev) {
+    let best = null, bs = Infinity;
+    for (let y = 8; y + h <= 1072; y += 10) for (let x = 8; x + w <= 1912; x += 10) {
+      const n = overlap(sat, x, y, w, h, extra);
+      const d = Math.hypot(x + w / 2 - tx, (y + h - ty) * 1.6) + (prev ? 0.5 * Math.hypot(x - prev.x, y - prev.y) : 0);
+      const sc = n * 1e6 + d;
+      if (sc < bs) { bs = sc; best = { x, y, n }; }
+    }
+    return best;
+  }
+  const visible = () => Object.values(lines).filter(l => l.el.classList.contains('on') && !l.el.classList.contains('leave'));
+  function put(line, x, y) { line.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; }
+  function layout() {
+    const on = visible();
+    if (!on.length) return;
+    const v = view(), gapPx = 6 * v.s;
+    const size = l => ({ w: l.el.offsetWidth, h: l.el.offsetHeight });
+    const m = lines.music, x = lines.sfx;
+    const order = [m, x].filter(l => on.includes(l));
+    if (manual) {        // pinned: stacked, centred on the pinned point, bottom edge at it
+      let y = manual[1] * innerHeight;
+      [...order].reverse().forEach(l => { const z = size(l); y -= z.h; put(l, manual[0] * innerWidth - z.w / 2, y); y -= gapPx; });
+      return;
+    }
+    const sat = grid(curIdx), hud = document.querySelector('.hud').getBoundingClientRect();
+    const extra = [{ x: (hud.left - v.ox) / v.s - 8, y: (hud.top - v.oy) / v.s - 8, w: hud.width / v.s + 16, h: hud.height / v.s + 16 }];
+    const st = l => { const z = size(l); return { w: z.w / v.s, h: z.h / v.s }; };
+    const toScreen = (l, p) => put(l, v.ox + p.x * v.s, v.oy + p.y * v.s);
+    if (order.length === 2) {
+      const a = st(m), b = st(x), W = Math.max(a.w, b.w), H = a.h + b.h + 6;
+      const prev = m.at && x.at ? { x: Math.min(m.at.x, x.at.x), y: m.at.y } : null;
+      const blk = find(sat, W, H, 960, 1060, extra, prev);
+      if (blk && blk.n === 0) {
+        m.at = { x: blk.x + (W - a.w) / 2, y: blk.y }; x.at = { x: blk.x + (W - b.w) / 2, y: blk.y + a.h + 6 };
+        toScreen(m, m.at); toScreen(x, x.at); return;
+      }
+      const pm = find(sat, a.w, a.h, 960, 1060, extra, m.at);
+      m.at = pm; toScreen(m, pm);
+      const px = find(sat, b.w, b.h, pm.x + a.w / 2, pm.y + a.h + 6 + b.h, extra.concat([{ x: pm.x - 4, y: pm.y - 4, w: a.w + 8, h: a.h + 8 }]), x.at);
+      x.at = px; toScreen(x, px); return;
+    }
+    const l = order[0], z = st(l);
+    const p = find(sat, z.w, z.h, 960, 1060, extra, l.at);
+    l.at = p; toScreen(l, p);
+  }
+  addEventListener('resize', () => layout());
   let drag = null;
   cc.addEventListener('pointerdown', e => {
-    if (!e.target.closest('.cc-line')) return;
+    const el = e.target.closest('.cc-line');
+    if (!el) return;
     e.preventDefault(); e.stopPropagation();
-    drag = { x: e.clientX, y: e.clientY, o: off.slice() };
+    const r = el.getBoundingClientRect();
+    drag = { x: e.clientX, y: e.clientY, p: manual ? manual.slice() : [(r.left + r.width / 2) / innerWidth, (visible().reduce((b, l) => Math.max(b, l.el.getBoundingClientRect().bottom), 0)) / innerHeight] };
     cc.setPointerCapture(e.pointerId); cc.classList.add('drag');
     Object.values(lines).forEach(l => { if (l.el.classList.contains('on')) clearTimeout(l.timer); });
   });
   cc.addEventListener('pointermove', e => {
     if (!drag) return;
-    off = [Math.max(-0.45, Math.min(0.45, drag.o[0] + (e.clientX - drag.x) / innerWidth)),
-      Math.max(-0.88, Math.min(0, drag.o[1] + (e.clientY - drag.y) / innerHeight))];
-    place();
+    manual = [Math.max(0.05, Math.min(0.95, drag.p[0] + (e.clientX - drag.x) / innerWidth)), Math.max(0.12, Math.min(1, drag.p[1] + (e.clientY - drag.y) / innerHeight))];
+    layout();
   });
   const endDrag = () => {
     if (!drag) return;
     drag = null; cc.classList.remove('drag');
-    store.set('cc-pos', JSON.stringify(off));
+    store.set('cc-pin', JSON.stringify(manual));
     Object.values(lines).forEach(l => { if (l.el.classList.contains('on')) l.timer = setTimeout(() => hide(l), 1200); });
   };
   cc.addEventListener('pointerup', endDrag);
   cc.addEventListener('pointercancel', endDrag);
-  cc.addEventListener('dblclick', e => { e.stopPropagation(); off = [0, 0]; place(); store.set('cc-pos', '[0,0]'); say('자막 위치를 처음 자리로 돌렸습니다'); });
+  cc.addEventListener('dblclick', e => { e.stopPropagation(); manual = null; store.set('cc-pin', 'null'); layout(); say('자막이 다시 빈 자리에 뜹니다'); });
   cc.addEventListener('click', e => e.stopPropagation());
 
   // ------------------------------------------------------------------ credits panel (CC BY asks for the credit to travel with the sound)
@@ -400,6 +472,8 @@
   // frame: the slide's element; its [data-sfx][data-at] marks the effects timed to its arrival motion
   function slide(frame, id, prevId, user, back, reduce) {
     lastId = id;
+    curIdx = +frame.dataset.i || 0;
+    Object.values(lines).forEach(l => { l.at = null; hide(l); });   // a new slide: captions start fresh in its own empty space
     want(id);
     stopPending();
     if (!user) return;                    // page load or a link: stay quiet until someone presses something
@@ -425,5 +499,5 @@
     cues.forEach(([k, at]) => { if (k in last && at - last[k] < 0.09) return; cue(k, at); last[k] = at; });
   }
 
-  window.DeckSound = { slide, test: { bufs, SFX, TRACKS, SECTION, state, lines } };
+  window.DeckSound = { slide, test: { bufs, SFX, TRACKS, SECTION, state, lines, layout, grid, overlap, FREE, get curIdx() { return curIdx; } } };
 })();
