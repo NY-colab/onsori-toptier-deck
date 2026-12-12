@@ -1,9 +1,9 @@
 Sound credits / 효과음 출처
 All sounds are CC0 1.0 (public domain) recordings.
-Changes: trimmed, high- and low-pass filtered, short fades added, pitch of tap.mp3 lowered 1.4 semitones, peak-levelled, re-encoded to MP3.
+Changes: trimmed, high- and low-pass filtered, short fades added, pitch of tap.mp3 lowered 1.4 semitones, move.mp3 cut to the first click, peak-levelled, re-encoded to MP3.
 CC0로 공개된 녹음이며, 길이를 자르고 고음·저음을 걸러 부드럽게 다듬은 뒤 MP3로 저장했습니다.
 
-assets/sfx/move.mp3 (slide change): "mouse clicks" by chestnutjam, CC0 1.0, https://freesound.org/people/chestnutjam/sounds/399443
+assets/sfx/move.mp3 (slide change): "mouse-click-double-00.flac" by pbimal, CC0 1.0, https://freesound.org/people/pbimal/sounds/534104
 assets/sfx/tap.mp3 (picture or caption chip appears): "maximize_008" from Interface Sounds by Kenney (kenney.nl), CC0 1.0, https://kenney.nl/assets/interface-sounds
 assets/sfx/land.mp3 (count-up number settles): "jingle3" by soneproject, CC0 1.0, https://freesound.org/people/soneproject/sounds/255102
 assets/sfx/close.mp3 (closing slide): "Computer Chimes - Program Start.aif" by TheAtomicBrain, CC0 1.0, https://freesound.org/people/TheAtomicBrain/sounds/351878

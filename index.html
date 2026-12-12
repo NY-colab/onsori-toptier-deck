@@ -323,7 +323,7 @@ body:hover .hud,.hud:focus-within{opacity:.9}
 const DeckSound = (() => {
   const GAIN = {"move": -2, "tap": -10, "land": -10, "close": -7};   // dB, 소리마다 느껴지는 크기를 맞춘 값(web.py가 채움)
   const BUS = -9;
-  const VER = {"move": "e206ff86", "tap": "08775344", "land": "ebb29639", "close": "c0a2b26f"};   // 파일 내용 해시: 소리를 바꾸면 주소가 바뀌어 예전 캐시를 쓰지 않는다
+  const VER = {"move": "16a945b9", "tap": "08775344", "land": "ebb29639", "close": "c0a2b26f"};   // 파일 내용 해시: 소리를 바꾸면 주소가 바뀌어 예전 캐시를 쓰지 않는다
   const bufs = {};
   let ctx = null, out = null, on = true, pending = [];
   try { on = localStorage.getItem('deck-sfx') !== 'off'; } catch (e) { /* 사생활 보호 모드 */ }
