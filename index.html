@@ -59,7 +59,36 @@ body:hover .hud,.hud:focus-within{opacity:.9}
 @media (hover:none){.hud{opacity:.7}}
 .hud button[aria-pressed="false"]{opacity:.45}
 @media (prefers-reduced-motion: reduce){.frame *{animation:none!important}}
-@media print{.hud{display:none}}
+/* sound captions, drawn the way 온소리 자막 in YouTube draws them: one labelled line per kind, music above effects */
+:root{--s:1}
+.cc{position:fixed;left:50%;bottom:calc(18px * var(--s));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);display:flex;flex-direction:column;align-items:center;gap:calc(6px * var(--s));pointer-events:none;z-index:5;touch-action:none}
+.cc-line{display:none;align-items:center;gap:calc(12px * var(--s));padding:calc(6px * var(--s)) calc(20px * var(--s)) calc(7px * var(--s)) calc(14px * var(--s));border-radius:calc(10px * var(--s));border-left:calc(6px * var(--s)) solid #6A5AE0;background:rgba(17,20,33,.88);color:#FAF8F2;white-space:nowrap;font-family:'Deck Noto',sans-serif;pointer-events:auto;cursor:grab;user-select:none;-webkit-user-select:none}
+.cc-line.on{display:flex;animation:cc-in .24s cubic-bezier(.23,1,.32,1)}
+.cc-line.leave{opacity:0;transition:opacity .2s ease}
+.cc-music{border-left-color:#9B4FD0}
+.cc-k{font-size:calc(16px * var(--s));font-weight:500;line-height:1.2;color:#C7C2FF}
+.cc-music .cc-k{color:#E2B8FA}
+.cc-line{max-width:100%;box-sizing:border-box}
+.cc-k{flex-shrink:0}
+/* a detailed caption stays on one line on a wide screen and breaks between words on a narrow one */
+.cc-t{font-size:calc(26px * var(--s));font-weight:700;line-height:1.3;white-space:normal;word-break:keep-all;overflow-wrap:break-word}
+.cc.drag .cc-line{cursor:grabbing}
+@keyframes cc-in{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}
+.cc-toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);padding:6px 16px 7px;border-radius:999px;background:rgba(17,20,33,.88);color:#F4F1E8;font:600 14px/1.3 'Deck Noto',sans-serif;opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:6}
+.cc-toast.on{opacity:1;transition-duration:.12s}
+@media (prefers-reduced-motion: reduce){.cc-line.on{animation:none}}
+/* sound credits, opened from the 출처 button */
+.credits{position:fixed;right:16px;bottom:64px;width:min(600px,92vw);max-height:70vh;overflow:auto;padding:16px 18px 14px;border-radius:12px;background:rgba(17,20,33,.95);color:#F4F1E8;font:400 13px/1.55 'Deck Noto',sans-serif;word-break:keep-all;z-index:7;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.credits h2{margin:0 0 4px;font-size:15px;font-weight:700}
+.credits p{margin:0 0 10px;color:#C9C6D6;font-size:12.5px}
+.credits ul{margin:0;padding:0;list-style:none}
+.credits li{padding:2px 0}
+.credits .ck{color:#E2B8FA}
+.credits a{color:#C7C2FF;text-underline-offset:2px}
+.credits a:focus-visible,.hud button:focus-visible{outline:2px solid #C7C2FF;outline-offset:2px}
+body.credits-open .hud{opacity:1}
+@media print{.hud,.cc,.cc-toast,.credits{display:none}}
+.hud button.txt{width:auto;padding:0 12px;font:700 13px/1 'Deck Noto',sans-serif}
 </style>
 </head>
 <body>
@@ -313,56 +342,10 @@ body:hover .hud,.hud:focus-within{opacity:.9}
 <button type="button" id="prev" aria-label="이전 슬라이드">‹</button>
 <span id="pos" aria-live="polite"></span>
 <button type="button" id="next" aria-label="다음 슬라이드">›</button>
-<button type="button" id="snd" aria-label="효과음" aria-pressed="true" title="효과음 켜기·끄기 (M)">♪</button>
 <button type="button" id="full" aria-label="전체 화면">⛶</button>
 </nav>
+<script src="assets/sound.js?v=83f5ac97"></script>
 <script>
-// 효과음: 낮고 짧은 소리만 쓴다. 장 넘김은 마우스 딸깍(뒤로 가면 조금 낮게),
-// 그림·자막 칩이 나타날 때 '톡', 큰 숫자가 다 올라가면 낮은 종소리, 마지막 장은 잔잔한 울림.
-// 녹음은 모두 CC0(assets/credits.txt). 브라우저는 첫 클릭·키 입력 뒤에만 소리를 낼 수 있다.
-const DeckSound = (() => {
-  const GAIN = {"move": -2, "tap": -10, "land": -10, "close": -7};   // dB, 소리마다 느껴지는 크기를 맞춘 값(web.py가 채움)
-  const BUS = -9;
-  const VER = {"move": "16a945b9", "tap": "08775344", "land": "ebb29639", "close": "c0a2b26f"};   // 파일 내용 해시: 소리를 바꾸면 주소가 바뀌어 예전 캐시를 쓰지 않는다
-  const bufs = {};
-  let ctx = null, out = null, on = true, pending = [];
-  try { on = localStorage.getItem('deck-sfx') !== 'off'; } catch (e) { /* 사생활 보호 모드 */ }
-  // 소리는 미리 풀어 둔다(실제 재생용 AudioContext는 첫 입력 때 만든다)
-  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  const dec = OAC ? new OAC(1, 1, 44100) : null;
-  if (dec) Object.keys(GAIN).forEach(k => fetch('assets/sfx/' + k + '.mp3?v=' + VER[k]).then(r => r.arrayBuffer())
-    .then(ab => dec.decodeAudioData(ab)).then(b => { bufs[k] = b; }).catch(() => {}));
-  const dB = v => Math.pow(10, v / 20);
-  function unlock() {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!ctx) { ctx = new AC(); out = ctx.createGain(); out.gain.value = dB(BUS); out.connect(ctx.destination); }
-    if (ctx.state === 'suspended') ctx.resume();
-  }
-  function play(k, at, rate = 1, trim = 0) {
-    if (!on || !ctx || !bufs[k]) return;
-    const s = ctx.createBufferSource(), g = ctx.createGain();
-    s.buffer = bufs[k]; s.playbackRate.value = rate; g.gain.value = dB(GAIN[k] + trim); s.connect(g); g.connect(out);
-    const t = ctx.currentTime + at; s.start(t); pending.push({ s, t });
-  }
-  // 새 장: 아직 나지 않은 앞 장의 소리는 지우고, 넘김 소리와 이 장의 팝업 소리를 동작 시각에 맞춰 예약한다
-  function slide(frame, back, reduce) {
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    pending = pending.filter(p => { if (p.t > now + 0.01) { try { p.s.stop(); } catch (e) {} return false; } return p.t > now - 6; });
-    play('move', 0, back ? 0.94 : 1, back ? -1 : 0);   // 마우스 딸깍(뒤로 가면 살짝 낮게)
-    const cues = [...frame.querySelectorAll('[data-sfx]')].map(el => [el.dataset.sfx, reduce ? 0.05 : parseFloat(el.dataset.at) || 0])
-      .sort((a, b) => a[1] - b[1]);
-    const last = {};   // 같은 소리가 0.09초 안에 겹치면 한 번만
-    cues.forEach(([k, at]) => { if (k in last && at - last[k] < 0.09) return; play(k, at); last[k] = at; });
-  }
-  function toggle(btn) {
-    on = !on; try { localStorage.setItem('deck-sfx', on ? 'on' : 'off'); } catch (e) {}
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (!on && ctx) { pending.forEach(p => { try { p.s.stop(); } catch (e) {} }); pending = []; }
-  }
-  return { unlock, slide, toggle, get on() { return on; } };
-})();
 (() => {
   const frames = [...document.querySelectorAll('.frame')];
   const stage = document.getElementById('stage');
@@ -372,6 +355,7 @@ const DeckSound = (() => {
   function fit() {
     const s = Math.min(innerWidth / 1920, innerHeight / 1080);
     stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+    document.documentElement.style.setProperty('--s', Math.max(0.55, s).toFixed(3));
   }
   // 95%·17.1%처럼 큰 숫자는 0에서 올라간다
   function countUp(frame) {
@@ -395,10 +379,11 @@ const DeckSound = (() => {
       if (!on && f.src) f.contentWindow.postMessage(JSON.stringify({event: 'command', func: 'pauseVideo', args: []}), '*');
     });
   }
+  const ids = frames.map(f => (f.querySelector('section') || {}).id || '');
   function go(i, sound = true) {
     i = Math.max(0, Math.min(frames.length - 1, i));
     if (i === cur) return;
-    if (sound && cur >= 0) DeckSound.slide(frames[i], i < cur, reduce);
+    if (window.DeckSound) DeckSound.slide(frames[i], ids[i], cur >= 0 ? ids[cur] : null, sound && cur >= 0, i < cur, reduce);
     if (cur >= 0) { frames[cur].classList.remove('on'); videos(frames[cur], false); }
     frames[i].classList.add('on');   // display:none -> block 으로 도착 동작이 다시 시작된다
     videos(frames[i], true);
@@ -406,13 +391,7 @@ const DeckSound = (() => {
     pos.textContent = (i + 1) + ' / ' + frames.length;
     history.replaceState(null, '', '#' + (i + 1));
   }
-  // 첫 클릭·터치·키 입력에서 소리를 켤 수 있게 한다(넘김 처리보다 먼저)
-  ['pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, () => DeckSound.unlock(), { capture: true, passive: true }));
-  const snd = document.getElementById('snd');
-  snd.setAttribute('aria-pressed', DeckSound.on ? 'true' : 'false');
-  snd.onclick = e => { e.stopPropagation(); DeckSound.toggle(snd); };
   addEventListener('keydown', e => {
-    if ((e.key === 'm' || e.key === 'M') && !e.altKey && !e.ctrlKey && !e.metaKey) { DeckSound.toggle(snd); return; }
     if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
     else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
     else if (e.key === 'Home') go(0);
@@ -426,7 +405,7 @@ const DeckSound = (() => {
   // 화면 왼쪽 1/3을 누르면 이전, 나머지는 다음
   stage.addEventListener('click', e => { if (e.target.closest('a, .vid')) return; go(e.clientX < innerWidth / 3 ? cur - 1 : cur + 1); });
   let x0 = null;
-  addEventListener('touchstart', e => { x0 = e.target.closest && e.target.closest('.hud, .vid') ? null : e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchstart', e => { x0 = e.target.closest && e.target.closest('.hud, .vid, .cc') ? null : e.touches[0].clientX; }, { passive: true });
   addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(dx < 0 ? cur + 1 : cur - 1); x0 = null; });
   addEventListener('resize', fit);
   addEventListener('hashchange', () => go((parseInt(location.hash.slice(1), 10) || 1) - 1));
