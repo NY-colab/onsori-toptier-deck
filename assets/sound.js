@@ -249,7 +249,7 @@
     clearTimeout(line.timer);
     if (!line.el.classList.contains('on')) return;
     line.el.classList.add('leave');
-    line.timer = setTimeout(() => line.el.classList.remove('on', 'leave'), 200);
+    line.timer = setTimeout(() => { line.el.classList.remove('on', 'leave'); line.placed = false; line.prev = null; }, 200);
   }
   const waits = [];   // captions timed to effects later in the slide, cleared when the slide changes
   function show(line, src, ms, delay) {
@@ -260,10 +260,16 @@
       line.src = src;
       const t = text(line);
       line.el.lastChild.textContent = t;
+      line.prev = line.placed && !manual ? line.at : null;   // words change in place: keep the same spot if it still fits
+      line.placed = false;
       line.el.classList.remove('on', 'leave');
-      void line.el.offsetWidth;            // restart the arrival so every new caption is noticed
-      line.el.classList.add('on');
+      line.el.style.visibility = 'hidden';
+      line.el.classList.add('on');           // measured and placed while hidden, so it never shows anywhere else first
       layout();
+      line.el.classList.remove('on');
+      void line.el.offsetWidth;            // restart the arrival so every new caption is noticed
+      line.el.style.visibility = '';
+      line.el.classList.add('on');
       line.timer = setTimeout(() => hide(line), Math.max(ms, 1000 + t.length * 85));
     }, delay || 0);
   }
@@ -315,9 +321,9 @@
     return best;
   }
   const visible = () => Object.values(lines).filter(l => l.el.classList.contains('on') && !l.el.classList.contains('leave'));
-  function put(line, x, y) { line.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; }
-  function layout() {
-    const on = visible();
+  function put(line, x, y) { line.el.style.translate = Math.round(x) + 'px ' + Math.round(y) + 'px'; }   // own property: the arrival animation uses transform and adds to it
+  function layout(force) {
+    const on = Object.values(lines).filter(l => l.el.classList.contains('on') && !l.el.classList.contains('leave'));
     if (!on.length) return;
     const v = view(), gapPx = 6 * v.s;
     const size = l => ({ w: l.el.offsetWidth, h: l.el.offsetHeight });
@@ -325,31 +331,40 @@
     const order = [m, x].filter(l => on.includes(l));
     if (manual) {        // pinned: stacked, centred on the pinned point, bottom edge at it
       let y = manual[1] * innerHeight;
-      [...order].reverse().forEach(l => { const z = size(l); y -= z.h; put(l, manual[0] * innerWidth - z.w / 2, y); y -= gapPx; });
+      [...order].reverse().forEach(l => { const z = size(l); y -= z.h; put(l, manual[0] * innerWidth - z.w / 2, y); y -= gapPx; l.placed = true; });
       return;
     }
+    const fresh = order.filter(l => force || !l.placed);
+    if (!fresh.length) return;
     const sat = grid(curIdx), hud = document.querySelector('.hud').getBoundingClientRect();
     const extra = [{ x: (hud.left - v.ox) / v.s - 8, y: (hud.top - v.oy) / v.s - 8, w: hud.width / v.s + 16, h: hud.height / v.s + 16 }];
     const st = l => { const z = size(l); return { w: z.w / v.s, h: z.h / v.s }; };
-    const toScreen = (l, p) => put(l, v.ox + p.x * v.s, v.oy + p.y * v.s);
-    if (order.length === 2) {
+    const fits = (r, ex) => r.x >= 8 && r.y >= 8 && r.x + r.w <= 1912 && r.y + r.h <= 1072 && overlap(sat, r.x, r.y, r.w, r.h, ex) === 0;
+    const set = (l, r) => { l.at = r; l.placed = true; put(l, v.ox + r.x * v.s, v.oy + r.y * v.s); };
+    if (fresh.length === 2) {          // both new: one block, music above effects
       const a = st(m), b = st(x), W = Math.max(a.w, b.w), H = a.h + b.h + 6;
-      const prev = m.at && x.at ? { x: Math.min(m.at.x, x.at.x), y: m.at.y } : null;
-      const blk = find(sat, W, H, 960, 1060, extra, prev);
-      if (blk && blk.n === 0) {
-        m.at = { x: blk.x + (W - a.w) / 2, y: blk.y }; x.at = { x: blk.x + (W - b.w) / 2, y: blk.y + a.h + 6 };
-        toScreen(m, m.at); toScreen(x, x.at); return;
-      }
-      const pm = find(sat, a.w, a.h, 960, 1060, extra, m.at);
-      m.at = pm; toScreen(m, pm);
-      const px = find(sat, b.w, b.h, pm.x + a.w / 2, pm.y + a.h + 6 + b.h, extra.concat([{ x: pm.x - 4, y: pm.y - 4, w: a.w + 8, h: a.h + 8 }]), x.at);
-      x.at = px; toScreen(x, px); return;
+      const blk = find(sat, W, H, 960, 1060, extra, null);
+      if (blk.n === 0) { set(m, { x: blk.x + (W - a.w) / 2, y: blk.y, w: a.w, h: a.h }); set(x, { x: blk.x + (W - b.w) / 2, y: blk.y + a.h + 6, w: b.w, h: b.h }); return; }
+      const pm = find(sat, a.w, a.h, 960, 1060, extra, null); set(m, { x: pm.x, y: pm.y, w: a.w, h: a.h });
+      const px = find(sat, b.w, b.h, pm.x + a.w / 2, pm.y + a.h + 6 + b.h, extra.concat([{ x: pm.x - 4, y: pm.y - 4, w: a.w + 8, h: a.h + 8 }]), null);
+      set(x, { x: px.x, y: px.y, w: b.w, h: b.h }); return;
     }
-    const l = order[0], z = st(l);
-    const p = find(sat, z.w, z.h, 960, 1060, extra, l.at);
-    l.at = p; toScreen(l, p);
+    const l = fresh[0], z = st(l), o = l === m ? x : m, isM = l === m;
+    const other = order.includes(o) && o.placed ? o.at : null;
+    const ex = other ? extra.concat([{ x: other.x - 4, y: other.y - 4, w: other.w + 8, h: other.h + 8 }]) : extra;
+    const tries = [];
+    if (l.prev) tries.push({ x: l.prev.x + l.prev.w / 2 - z.w / 2, y: l.prev.y + (isM ? l.prev.h - z.h : 0) });   // same spot, new words
+    if (other) tries.push({ x: other.x + other.w / 2 - z.w / 2, y: isM ? other.y - 6 - z.h : other.y + other.h + 6 });   // stacked on the line already shown
+    for (const t of tries) { const r = { x: t.x, y: t.y, w: z.w, h: z.h }; if (fits(r, ex)) return set(l, r); }
+    if (!other) {                      // alone: keep room for the other line, music on top, effects below
+      const blk = find(sat, z.w, z.h * 2 + 6, 960, 1060, ex, null);
+      if (blk.n === 0) return set(l, { x: blk.x, y: isM ? blk.y : blk.y + z.h + 6, w: z.w, h: z.h });
+    }
+    const tx = other ? other.x + other.w / 2 : 960, ty = other ? (isM ? other.y - 6 : other.y + other.h + 6 + z.h) : 1060;
+    const p = find(sat, z.w, z.h, tx, ty, ex, null);
+    set(l, { x: p.x, y: p.y, w: z.w, h: z.h });
   }
-  addEventListener('resize', () => layout());
+  addEventListener('resize', () => layout(true));
   let drag = null;
   cc.addEventListener('pointerdown', e => {
     const el = e.target.closest('.cc-line');
@@ -373,7 +388,7 @@
   };
   cc.addEventListener('pointerup', endDrag);
   cc.addEventListener('pointercancel', endDrag);
-  cc.addEventListener('dblclick', e => { e.stopPropagation(); manual = null; store.set('cc-pin', 'null'); layout(); say('자막이 다시 빈 자리에 뜹니다'); });
+  cc.addEventListener('dblclick', e => { e.stopPropagation(); manual = null; store.set('cc-pin', 'null'); layout(true); say('자막이 다시 빈 자리에 뜹니다'); });
   cc.addEventListener('click', e => e.stopPropagation());
 
   // ------------------------------------------------------------------ credits panel (CC BY asks for the credit to travel with the sound)
@@ -473,7 +488,7 @@
   function slide(frame, id, prevId, user, back, reduce) {
     lastId = id;
     curIdx = +frame.dataset.i || 0;
-    Object.values(lines).forEach(l => { l.at = null; hide(l); });   // a new slide: captions start fresh in its own empty space
+    Object.values(lines).forEach(l => { l.at = null; l.prev = null; hide(l); });   // a new slide: captions start fresh in its own empty space
     want(id);
     stopPending();
     if (!user) return;                    // page load or a link: stay quiet until someone presses something
