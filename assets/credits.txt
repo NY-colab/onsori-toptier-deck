@@ -7,6 +7,7 @@ assets/sfx/move.mp3 (slide change): "mouse-click-double-00.flac" by pbimal, CC0 
 assets/sfx/tap.mp3 (picture or caption chip appears): "maximize_008" from Interface Sounds by Kenney (kenney.nl), CC0 1.0, https://kenney.nl/assets/interface-sounds
 assets/sfx/land.mp3 (count-up number settles): "jingle3" by soneproject, CC0 1.0, https://freesound.org/people/soneproject/sounds/255102
 assets/sfx/close.mp3 (closing slide): "Computer Chimes - Program Start.aif" by TheAtomicBrain, CC0 1.0, https://freesound.org/people/TheAtomicBrain/sounds/351878
+assets/sfx/clap.mp3 (closing slide, applause): "Applause 2.wav" by jayfrosting, CC0 1.0, https://freesound.org/people/jayfrosting/sounds/333386 (trimmed to 4.2 s, softened, faded out)
 
 Background music (from the 12/9 showcase deck, looped and levelled to -20 LUFS):
 assets/bgm/calm.mp3: "Soft Piano Loop #2" by ispeakwaves is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/. Source: https://freesound.org/people/ispeakwaves/sounds/384935
